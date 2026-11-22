@@ -2,3 +2,5 @@
 *.a
 build/
 examples/build/
+tests/acvp/
+/test_acvp

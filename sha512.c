@@ -146,8 +146,10 @@ CCTH_INT sha512_update(const uint8_t *data, size_t len, void *state)
         return CCTH_BAD_INPUT;
 
     sha512_state *pstate = state;
-    /* Make sure the bits are not exceeding 2^128. msg_length[0] is the low word, msg_length[1] the high word;
-     * len >> 61 is the part of len * 8 that does not fit in the low word. */
+    /* 
+     * Make sure the bits are not exceeding 2^128. msg_length[0] is the low word, msg_length[1] the high word;
+     * len >> 61 is the part of len * 8 that does not fit in the low word. 
+     */
     uint64_t bits = (uint64_t)len << 3;
     uint64_t carry = (pstate->msg_length[0] + bits < bits) + ((uint64_t)len >> 61);
     if (carry > UINT64_MAX - pstate->msg_length[1])

@@ -35,40 +35,16 @@ int cc_digest_size(CC_DIGEST_ALG alg)
     case DIGEST_ALG_SHAKE256:
         return CCTH_SHAKE_DIGEST_SIZE;
     default:
-        assert(0 && "Unreachable code hit.");
-        return CCTH_UNREACHABLE_CODE;
+        return CCTH_BAD_ALGORITHM;
     }
 }
 
-int cc_digest_update(cc_digest_ctx *ctx, const uint8_t *data, size_t len)
+CCTH_ERROR cc_new_digest_ctx(cc_digest_ctx **ctx, CC_DIGEST_ALG alg)
 {
-    if (ctx == NULL || ctx->operations == NULL || ctx->operations->update == NULL)
+    if (ctx == NULL)
         return CCTH_NULL_PTR;
-    if (data == NULL && len > 0)
-        return CCTH_BAD_INPUT;
-    return ctx->operations->update(data, len, ctx->state);
-}
+    *ctx = NULL;
 
-int cc_digest_final(cc_digest_ctx *ctx, uint8_t *output, size_t output_len)
-{
-    if (ctx == NULL || ctx->operations == NULL || ctx->operations->final == NULL || output == NULL)
-        return CCTH_NULL_PTR;
-
-    int ret = ctx->operations->final(output, output_len, ctx->state);
-
-    if (ret == CCTH_SUCCESS)
-        return ctx->operations->init(ctx->state, ctx->algorithm);
-
-    return ret;
-}
-
-void cc_digest_free(cc_digest_ctx *ctx)
-{
-    free(ctx);
-}
-
-cc_digest_ctx *cc_new_digest_ctx(CC_DIGEST_ALG alg)
-{
     const cc_digest_ops *operations;
 
     switch (alg) {
@@ -94,27 +70,59 @@ cc_digest_ctx *cc_new_digest_ctx(CC_DIGEST_ALG alg)
         operations = &cc_sha3_ops;
         break;
     default:
-        assert("Unreachable code" && 0);
-        return NULL;
+        return CCTH_BAD_ALGORITHM;
         break;
     }
 
-    cc_digest_ctx *ctx = malloc(sizeof(*ctx) + operations->state_size);
-    if (ctx == NULL)
-        return NULL;
+    cc_digest_ctx *new_ctx = malloc(sizeof(*new_ctx) + operations->state_size);
 
-    if (operations->init(ctx->state, alg) != CCTH_SUCCESS) {
-        free(ctx);
-        return NULL;
+    if (new_ctx == NULL)
+        return CCTH_FAILED_ALLOCATION;
+
+    CCTH_ERROR ret;
+    if ( (ret=operations->init(new_ctx->state, alg)) != CCTH_SUCCESS) {
+        free(new_ctx);
+        return ret;
     }
 
-    ctx->algorithm = alg;
-    ctx->operations = operations;
+    new_ctx->algorithm = alg;
+    new_ctx->operations = operations;
 
-    return ctx;
+    *ctx = new_ctx;
+    return CCTH_SUCCESS;
 }
 
-int cc_digest_final_xof(cc_digest_ctx *ctx, uint8_t *output, size_t output_len, size_t len)
+/*
+ * TODO:
+ * We are doing bounds and input checking multiple times
+ * each of these callers bound checks then our algorithm functions also do
+ * Perhaps, would be better to place all the bound checking within the
+ * functions themselves to not enforce inputs for custom algorithms.
+ */
+
+CCTH_ERROR cc_digest_update(cc_digest_ctx *ctx, const uint8_t *data, size_t len)
+{
+    if (ctx == NULL || ctx->operations == NULL || ctx->operations->update == NULL)
+        return CCTH_NULL_PTR;
+    if (data == NULL && len > 0)
+        return CCTH_BAD_INPUT;
+    return ctx->operations->update(data, len, ctx->state);
+}
+
+CCTH_ERROR cc_digest_final(cc_digest_ctx *ctx, uint8_t *output, size_t output_len)
+{
+    if (ctx == NULL || ctx->operations == NULL || ctx->operations->final == NULL || output == NULL)
+        return CCTH_NULL_PTR;
+
+    int ret = ctx->operations->final(output, output_len, ctx->state);
+
+    if (ret == CCTH_SUCCESS)
+        return ctx->operations->init(ctx->state, ctx->algorithm);
+
+    return ret;
+}
+
+CCTH_ERROR cc_digest_final_xof(cc_digest_ctx *ctx, uint8_t *output, size_t output_len, size_t len)
 {
     if (ctx == NULL || ctx->operations == NULL || ctx->operations->final_xof == NULL || output == NULL)
         return CCTH_NULL_PTR;
@@ -130,7 +138,7 @@ int cc_digest_final_xof(cc_digest_ctx *ctx, uint8_t *output, size_t output_len, 
     return ret;
 }
 
-int cc_hash(CC_DIGEST_ALG alg, const uint8_t *data, size_t len, uint8_t *output, size_t output_len, size_t digest_bytes)
+CCTH_ERROR cc_hash(CC_DIGEST_ALG alg, const uint8_t *data, size_t len, uint8_t *output, size_t output_len, size_t digest_bytes)
 {
     bool is_xof = cc_digest_size(alg) == CCTH_SHAKE_DIGEST_SIZE;
 
@@ -140,14 +148,41 @@ int cc_hash(CC_DIGEST_ALG alg, const uint8_t *data, size_t len, uint8_t *output,
     if ((data == NULL && len > 0) || (is_xof != (digest_bytes != 0)))
         return CCTH_BAD_INPUT;
 
-    cc_digest_ctx *ctx = cc_new_digest_ctx(alg);
-    if (ctx == NULL)
-        return CCTH_NULL_PTR;
+    cc_digest_ctx *ctx = NULL;
+    CCTH_ERROR ret;
 
-    int ret = cc_digest_update(ctx, data, len);
-    if (ret == CCTH_SUCCESS)
+    if((ret = cc_new_digest_ctx(&ctx, alg)) != CCTH_SUCCESS)
+        return ret;
+
+    if ((ret=cc_digest_update(ctx, data, len)) == CCTH_SUCCESS)
         ret = is_xof ? cc_digest_final_xof(ctx, output, output_len, digest_bytes)
                      : cc_digest_final(ctx, output, output_len);
     cc_digest_free(ctx);
     return ret;
+}
+
+void cc_digest_free(cc_digest_ctx *ctx)
+{
+    free(ctx);
+}
+
+#define CCTH_ERROR_CASE(code) case code: return #code;
+
+const char *ccth_error_name(int code)
+{
+    /* 
+     * DO NOT ADD DEFAULT HERE.
+     * Better to use -Wswitch to catch incorrect error codes placed here
+     */
+    switch ((CCTH_ERROR)code) {
+    CCTH_ERROR_CASE(CCTH_SUCCESS)
+    CCTH_ERROR_CASE(CCTH_FAILED_ALLOCATION)
+    CCTH_ERROR_CASE(CCTH_NULL_PTR)
+    CCTH_ERROR_CASE(CCTH_BAD_INPUT)
+    CCTH_ERROR_CASE(CCTH_BAD_OUTPUT)
+    CCTH_ERROR_CASE(CCTH_BAD_ALGORITHM)
+    CCTH_ERROR_CASE(CCTH_SHAKE_DIGEST_SIZE)
+    CCTH_ERROR_CASE(CCTH_UNREACHABLE_CODE)
+    }
+    return "CCTH_UNKNOWN_ERROR";
 }

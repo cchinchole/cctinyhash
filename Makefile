@@ -9,7 +9,9 @@ PREFIX  ?= /usr/local
 LIBDIR  = $(PREFIX)/lib
 INCLUDEDIR = $(PREFIX)/include
 
-.PHONY: all build install uninstall clean
+TEST_BINARY = $(OBJDIR)/test
+
+.PHONY: all build install uninstall clean test
 
 all build: libccth.a
 
@@ -28,6 +30,13 @@ install: libccth.a
 uninstall:
 	rm -f $(DESTDIR)$(LIBDIR)/libccth.a
 	rm -f $(DESTDIR)$(INCLUDEDIR)/ccth.h
+
+test: $(TEST_BINARY)
+	./$(TEST_BINARY)
+
+$(TEST_BINARY): test.c ccth.h libccth.a
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -I. test.c -L. libccth.a -o $@
 
 clean:
 	rm -rf $(OBJDIR) libccth.a 
