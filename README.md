@@ -18,7 +18,7 @@ int main()
 {
     uint8_t input[] = {'H', 'e', 'l', 'l', 'o',',',' ', 'W', 'o', 'r', 'l', 'd', '!'};
     uint8_t output[cc_digest_size(DIGEST_ALG_SHA256)];
-    if(cc_hash(DIGEST_ALG_SHA256, input, sizeof(input), output, sizeof(output), 0) != CC_SUCCESS)
+    if(cc_hash(DIGEST_ALG_SHA256, input, sizeof(input), output, sizeof(output), 0) != CCTH_SUCCESS)
     {
         printf("Failed to hash!");
         return -1;

@@ -3,7 +3,7 @@ AR      = ar
 OBJDIR  = build
 SRCS    = $(wildcard *.c)
 OBJS    = $(patsubst %.c,$(OBJDIR)/%.o,$(SRCS))
-CFLAGS	= -Wall -Wextra -Wpedantic -std=c11 -Iinclude -Iinternal
+CFLAGS	= -O2 -Wall -Wextra -Wpedantic -std=c11
 
 PREFIX  ?= /usr/local
 LIBDIR  = $(PREFIX)/lib
@@ -24,7 +24,7 @@ install: libccth.a
 	install -d $(DESTDIR)$(LIBDIR)
 	install -d $(DESTDIR)$(INCLUDEDIR)
 	install -m 644 libccth.a $(DESTDIR)$(LIBDIR)/
-	install -m 644 include/ccth.h $(DESTDIR)$(INCLUDEDIR)/
+	install -m 644 ccth.h $(DESTDIR)$(INCLUDEDIR)/
 uninstall:
 	rm -f $(DESTDIR)$(LIBDIR)/libccth.a
 	rm -f $(DESTDIR)$(INCLUDEDIR)/ccth.h

@@ -5,7 +5,7 @@
 
 #define XOF_SIZE 32
 
-void run_test_digest(cc_digest_alg alg)
+void run_test_digest(CC_DIGEST_ALG alg)
 {
     int ret = -1;
     uint8_t test_bytes[5] = {0x00, 0x01, 0x02, 0x03, 0x04};
