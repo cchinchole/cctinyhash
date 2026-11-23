@@ -1,3 +1,4 @@
+#include "ccth.h"
 #include "internal_hash.h"
 #include <assert.h>
 #include <string.h>
@@ -66,8 +67,7 @@ CCTH_INT sha3_init(void *state, CC_DIGEST_ALG alg)
         pstate->r = 136;
         break;
     default:
-        assert("unreachable code hit." && 0);
-        return CCTH_UNREACHABLE_CODE;
+        return CCTH_BAD_ALGORITHM;
     }
 
     memset(&pstate->sponge, 0, sizeof(pstate->sponge));
