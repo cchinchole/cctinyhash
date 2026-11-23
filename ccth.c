@@ -1,4 +1,4 @@
-#include "ccth.h"
+#include "internal_hash.h"
 #include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -80,7 +80,7 @@ CCTH_ERROR cc_new_digest_ctx(cc_digest_ctx **ctx, CC_DIGEST_ALG alg)
         return CCTH_FAILED_ALLOCATION;
 
     CCTH_ERROR ret;
-    if ( (ret=operations->init(new_ctx->state, alg)) != CCTH_SUCCESS) {
+    if ((ret = operations->init(new_ctx->state, alg)) != CCTH_SUCCESS) {
         free(new_ctx);
         return ret;
     }
@@ -138,7 +138,8 @@ CCTH_ERROR cc_digest_final_xof(cc_digest_ctx *ctx, uint8_t *output, size_t outpu
     return ret;
 }
 
-CCTH_ERROR cc_hash(CC_DIGEST_ALG alg, const uint8_t *data, size_t len, uint8_t *output, size_t output_len, size_t digest_bytes)
+CCTH_ERROR cc_hash(CC_DIGEST_ALG alg, const uint8_t *data, size_t len, uint8_t *output, size_t output_len,
+                   size_t digest_bytes)
 {
     bool is_xof = cc_digest_size(alg) == CCTH_SHAKE_DIGEST_SIZE;
 
@@ -151,38 +152,35 @@ CCTH_ERROR cc_hash(CC_DIGEST_ALG alg, const uint8_t *data, size_t len, uint8_t *
     cc_digest_ctx *ctx = NULL;
     CCTH_ERROR ret;
 
-    if((ret = cc_new_digest_ctx(&ctx, alg)) != CCTH_SUCCESS)
+    if ((ret = cc_new_digest_ctx(&ctx, alg)) != CCTH_SUCCESS)
         return ret;
 
-    if ((ret=cc_digest_update(ctx, data, len)) == CCTH_SUCCESS)
+    if ((ret = cc_digest_update(ctx, data, len)) == CCTH_SUCCESS)
         ret = is_xof ? cc_digest_final_xof(ctx, output, output_len, digest_bytes)
                      : cc_digest_final(ctx, output, output_len);
     cc_digest_free(ctx);
     return ret;
 }
 
-void cc_digest_free(cc_digest_ctx *ctx)
-{
-    free(ctx);
-}
+void cc_digest_free(cc_digest_ctx *ctx) { free(ctx); }
 
 #define CCTH_ERROR_CASE(code) case code: return #code;
 
 const char *ccth_error_name(int code)
 {
-    /* 
+    /*
      * DO NOT ADD DEFAULT HERE.
      * Better to use -Wswitch to catch incorrect error codes placed here
      */
     switch ((CCTH_ERROR)code) {
-    CCTH_ERROR_CASE(CCTH_SUCCESS)
-    CCTH_ERROR_CASE(CCTH_FAILED_ALLOCATION)
-    CCTH_ERROR_CASE(CCTH_NULL_PTR)
-    CCTH_ERROR_CASE(CCTH_BAD_INPUT)
-    CCTH_ERROR_CASE(CCTH_BAD_OUTPUT)
-    CCTH_ERROR_CASE(CCTH_BAD_ALGORITHM)
-    CCTH_ERROR_CASE(CCTH_SHAKE_DIGEST_SIZE)
-    CCTH_ERROR_CASE(CCTH_UNREACHABLE_CODE)
+        CCTH_ERROR_CASE(CCTH_SUCCESS)
+        CCTH_ERROR_CASE(CCTH_FAILED_ALLOCATION)
+        CCTH_ERROR_CASE(CCTH_NULL_PTR)
+        CCTH_ERROR_CASE(CCTH_BAD_INPUT)
+        CCTH_ERROR_CASE(CCTH_BAD_OUTPUT)
+        CCTH_ERROR_CASE(CCTH_BAD_ALGORITHM)
+        CCTH_ERROR_CASE(CCTH_SHAKE_DIGEST_SIZE)
+        CCTH_ERROR_CASE(CCTH_UNREACHABLE_CODE)
     }
     return "CCTH_UNKNOWN_ERROR";
 }

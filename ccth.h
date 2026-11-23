@@ -116,9 +116,4 @@ void cc_digest_free(cc_digest_ctx *ctx);
  */
 const char *ccth_error_name(int code);
 
-
-extern const cc_digest_ops cc_sha1_ops;
-extern const cc_digest_ops cc_sha256_ops;
-extern const cc_digest_ops cc_sha512_ops;
-extern const cc_digest_ops cc_sha3_ops;
 #endif

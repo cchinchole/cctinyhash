@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <ccth.h>
-#include <stdlib.h>
 #include <stdbool.h>
+#include <stdlib.h>
 
 #define XOF_SIZE 32
 

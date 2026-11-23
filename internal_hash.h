@@ -34,4 +34,9 @@ CCTH_INL void cc_store_be64(uint8_t *p, uint64_t v)
     cc_store_be32(p + 4, (uint32_t)v);
 }
 
+extern const cc_digest_ops cc_sha1_ops;
+extern const cc_digest_ops cc_sha256_ops;
+extern const cc_digest_ops cc_sha512_ops;
+extern const cc_digest_ops cc_sha3_ops;
+
 #endif
