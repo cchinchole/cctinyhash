@@ -8,6 +8,7 @@
 #define SHA256_ROTR(value, bits) (((value) >> (bits)) | ((value) << (sizeof(uint32_t) * 8 - (bits))))
 #define SHA256_SHR(value, bits) ((value) >> (bits))
 
+/* TODO: Should compute the exact W[t] and SHA_K[t] rounds similar to SHA3 */
 #define SHA256_ROUND(t)                                                                                                \
     do {                                                                                                               \
         if ((t) >= SHA256_NUM_WORDS)                                                                                   \

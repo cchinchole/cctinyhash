@@ -9,6 +9,7 @@
 #define SHA512_ROTR(value, bits) (((value) >> (bits)) | ((value) << (sizeof(uint64_t) * 8 - (bits))))
 #define SHA512_SHR(value, bits) ((value) >> (bits))
 
+/* TODO: Should compute the exact W[t] and SHA_K[t] rounds similar to SHA3 */
 #define SHA512_ROUND(t)                                                                                                \
     do {                                                                                                               \
         if ((t) >= SHA512_NUM_WORDS)                                                                                   \

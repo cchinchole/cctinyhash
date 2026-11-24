@@ -30,3 +30,5 @@ int main()
 }
 
 ```
+
+round_scripts contains python scripts that were used to compute the indicies for rho and pi functions. This greatly reduces computations needed for each hash.

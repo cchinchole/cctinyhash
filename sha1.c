@@ -7,6 +7,7 @@
 #define SHA1_ROUNDS 80
 #define SHA1_ROTL(value, bits) (((value) << (bits)) | ((value) >> (sizeof(uint32_t) * 8 - (bits))))
 
+/* TODO: Should compute the exact W[t] and SHA_K[t] rounds similar to SHA3 */
 #define SHA1_ROUND(f, k, t)                                                                                            \
     do {                                                                                                               \
         if ((t) >= SHA1_NUM_WORDS)                                                                                     \

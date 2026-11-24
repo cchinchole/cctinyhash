@@ -1,6 +1,7 @@
 *.o
 *.a
+bench*
 build/
 examples/build/
-tests/acvp/
-/test_acvp
+acvp_tests
+test_acvp
