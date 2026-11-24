@@ -138,8 +138,8 @@ static void sha3_keccakf(uint64_t lanes[SHA3_WORDS])
 /* Applies the domain bits and pad10*1 at the cursor, then runs the final permutation */
 static void sha3_pad(sha3_state *pstate, uint8_t domain)
 {
-    size_t c = pstate->block_cursor;
-    pstate->lanes[c / 8] ^= (uint64_t)domain << (8 * (c % 8));
+    size_t cursor = pstate->block_cursor;
+    pstate->lanes[cursor / 8] ^= (uint64_t)domain << (8 * (cursor % 8));
 
     /* r is a multiple of 8, so byte r - 1 is the top byte of lane r/8 - 1 */
     pstate->lanes[pstate->r / 8 - 1] ^= (uint64_t)0x80 << 56;
@@ -150,24 +150,24 @@ static void sha3_pad(sha3_state *pstate, uint8_t domain)
 /* Reads len bytes out of the sponge, permuting whenever a block of r bytes has been used */
 static void sha3_squeeze(sha3_state *pstate, uint8_t *output, size_t len)
 {
-    size_t c = pstate->block_cursor;
+    size_t cursor = pstate->block_cursor;
     size_t i = 0;
 
     while (i < len) {
-        if (c >= pstate->r) {
+        if (cursor >= pstate->r) {
             sha3_keccakf(pstate->lanes);
-            c = 0;
+            cursor = 0;
         }
-        if (c % 8 == 0 && len - i >= 8) {
-            cc_store_le64(output + i, pstate->lanes[c / 8]);
-            c += 8;
+        if (cursor % 8 == 0 && len - i >= 8) {
+            cc_store_le64(output + i, pstate->lanes[cursor / 8]);
+            cursor += 8;
             i += 8;
         } else {
-            output[i++] = (uint8_t)(pstate->lanes[c / 8] >> (8 * (c % 8)));
-            c++;
+            output[i++] = (uint8_t)(pstate->lanes[cursor / 8] >> (8 * (cursor % 8)));
+            cursor++;
         }
     }
-    pstate->block_cursor = c;
+    pstate->block_cursor = cursor;
 }
 
 CCTH_INT sha3_update(const uint8_t *data, size_t len, void *state)
@@ -179,25 +179,25 @@ CCTH_INT sha3_update(const uint8_t *data, size_t len, void *state)
         return CCTH_BAD_INPUT;
 
     sha3_state *pstate = state;
-    size_t c = pstate->block_cursor;
+    size_t cursor = pstate->block_cursor;
     size_t i = 0;
 
     /* Whole lanes are absorbed when the cursor is lane aligned, otherwise one byte at a time */
     while (i < len) {
-        if (c % 8 == 0 && len - i >= 8) {
-            pstate->lanes[c / 8] ^= cc_load_le64(data + i);
-            c += 8;
+        if (cursor % 8 == 0 && len - i >= 8) {
+            pstate->lanes[cursor / 8] ^= cc_load_le64(data + i);
+            cursor += 8;
             i += 8;
         } else {
-            pstate->lanes[c / 8] ^= (uint64_t)data[i++] << (8 * (c % 8));
-            c++;
+            pstate->lanes[cursor / 8] ^= (uint64_t)data[i++] << (8 * (cursor % 8));
+            cursor++;
         }
-        if (c >= pstate->r) {
+        if (cursor >= pstate->r) {
             sha3_keccakf(pstate->lanes);
-            c = 0;
+            cursor = 0;
         }
     }
-    pstate->block_cursor = c;
+    pstate->block_cursor = cursor;
     return CCTH_SUCCESS;
 }
 
