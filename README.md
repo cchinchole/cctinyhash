@@ -19,7 +19,7 @@ int main()
     uint8_t input[] = {'H', 'e', 'l', 'l', 'o',',',' ', 'W', 'o', 'r', 'l', 'd', '!'};
     uint8_t output[cc_digest_size(DIGEST_ALG_SHA256)];
     CCTH_ERROR ret;
-    if( (ret = cc_hash(DIGEST_ALG_SHA256, input, sizeof(input), output, sizeof(output), 0)) != CCTH_SUCCESS)
+    if( (ret = cc_hash(DIGEST_ALG_SHA256, output, sizeof(output), input, sizeof(input), 0)) != CCTH_SUCCESS)
     {
         printf("Failed with error: %s\n", ccth_error_name(ret));
         return -1;

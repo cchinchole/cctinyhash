@@ -12,9 +12,9 @@ void run_test_digest(CC_DIGEST_ALG alg)
     bool is_xof = cc_digest_size(alg)==CCTH_SHAKE_DIGEST_SIZE;
     uint8_t *output_data=malloc( is_xof ? XOF_SIZE  : cc_digest_size(alg));
     if(is_xof)
-        ret = cc_hash(alg, test_bytes, sizeof(test_bytes), output_data, XOF_SIZE, XOF_SIZE);
+        ret = cc_hash(alg, output_data, XOF_SIZE, test_bytes, sizeof(test_bytes), XOF_SIZE);
     else
-        ret = cc_hash(alg, test_bytes, sizeof(test_bytes), output_data, cc_digest_size(alg), 0);
+        ret = cc_hash(alg, output_data, cc_digest_size(alg), test_bytes, sizeof(test_bytes), 0);
 
     if(ret != CCTH_SUCCESS)
         printf("Failed to perform digest algorithm: %d\n", ret);

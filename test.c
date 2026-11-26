@@ -541,8 +541,7 @@ static bool run_test(const test_case *test)
 {
     memset(main_output_buffer, CANARY_BYTE, sizeof(main_output_buffer));
 
-    int ret = cc_hash(test->alg, test->input, test->input_len, test->null_output ? NULL : main_output_buffer,
-                      test->output_len, test->digest_bytes);
+    int ret = cc_hash(test->alg, test->null_output ? NULL : main_output_buffer, test->output_len, test->input, test->input_len, test->digest_bytes);
     if (ret != (int)test->expect) {
         printf("[FAIL] %s: returned %s (%d), expected %s\n", test->name, ccth_error_name(ret), ret,
                ccth_error_name(test->expect));

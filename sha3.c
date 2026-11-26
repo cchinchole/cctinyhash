@@ -170,7 +170,7 @@ static void sha3_squeeze(sha3_state *pstate, uint8_t *output, size_t len)
     pstate->block_cursor = cursor;
 }
 
-CCTH_INT sha3_update(const uint8_t *data, size_t len, void *state)
+CCTH_INT sha3_update(void *state, const uint8_t *data, size_t len)
 {
     if (state == NULL)
         return CCTH_NULL_PTR;
@@ -201,7 +201,7 @@ CCTH_INT sha3_update(const uint8_t *data, size_t len, void *state)
     return CCTH_SUCCESS;
 }
 
-CCTH_INT sha3_final(uint8_t *output, size_t output_len, void *state)
+CCTH_INT sha3_final(void *state, uint8_t *output, size_t output_len)
 {
     if (state == NULL)
         return CCTH_NULL_PTR;
@@ -221,7 +221,7 @@ CCTH_INT sha3_final(uint8_t *output, size_t output_len, void *state)
     return CCTH_SUCCESS;
 }
 
-CCTH_INT sha3_xof_final(uint8_t *output, size_t output_len, size_t len, void *state)
+CCTH_INT sha3_xof_final(void *state, uint8_t *output, size_t output_len, size_t len)
 {
     if (output == NULL || state == NULL)
         return CCTH_NULL_PTR;

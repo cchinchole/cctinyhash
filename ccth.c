@@ -106,7 +106,7 @@ CCTH_ERROR cc_digest_update(cc_digest_ctx *ctx, const uint8_t *data, size_t len)
         return CCTH_NULL_PTR;
     if (data == NULL && len > 0)
         return CCTH_BAD_INPUT;
-    return ctx->operations->update(data, len, ctx->state);
+    return ctx->operations->update(ctx->state, data, len);
 }
 
 CCTH_ERROR cc_digest_final(cc_digest_ctx *ctx, uint8_t *output, size_t output_len)
@@ -114,7 +114,7 @@ CCTH_ERROR cc_digest_final(cc_digest_ctx *ctx, uint8_t *output, size_t output_le
     if (ctx == NULL || ctx->operations == NULL || ctx->operations->final == NULL || output == NULL)
         return CCTH_NULL_PTR;
 
-    int ret = ctx->operations->final(output, output_len, ctx->state);
+    int ret = ctx->operations->final(ctx->state, output, output_len);
 
     if (ret == CCTH_SUCCESS)
         return ctx->operations->init(ctx->state, ctx->algorithm);
@@ -130,7 +130,7 @@ CCTH_ERROR cc_digest_final_xof(cc_digest_ctx *ctx, uint8_t *output, size_t outpu
     if (output_len < len)
         return CCTH_BAD_OUTPUT;
 
-    int ret = ctx->operations->final_xof(output, output_len, len, ctx->state);
+    int ret = ctx->operations->final_xof(ctx->state, output, output_len, len);
 
     if (ret == CCTH_SUCCESS)
         return ctx->operations->init(ctx->state, ctx->algorithm);
@@ -138,7 +138,11 @@ CCTH_ERROR cc_digest_final_xof(cc_digest_ctx *ctx, uint8_t *output, size_t outpu
     return ret;
 }
 
-CCTH_ERROR cc_hash(CC_DIGEST_ALG alg, const uint8_t *data, size_t len, uint8_t *output, size_t output_len,
+/*
+ * Breaking change:
+ * output and data parameters were swapped to fit more like the 'dest' 'src' schema
+ */
+CCTH_ERROR cc_hash(CC_DIGEST_ALG alg, uint8_t *output, size_t output_len,const uint8_t *data, size_t len,
                    size_t digest_bytes)
 {
     bool is_xof = cc_digest_size(alg) == CCTH_SHAKE_DIGEST_SIZE;
@@ -184,3 +188,5 @@ const char *ccth_error_name(int code)
     }
     return "CCTH_UNKNOWN_ERROR";
 }
+
+CCTH_ERROR hmac_digest(CC_DIGEST_ALG alg, uint8_t *output, size_t output_len, uint8_t *data, size_t data_len, uint8_t *key, size_t key_len);

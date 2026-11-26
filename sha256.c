@@ -116,7 +116,7 @@ static void sha256_process(uint32_t H[8], const uint8_t *block)
     H[7] += h;
 }
 
-CCTH_INT sha256_update(const uint8_t *data, size_t len, void *state)
+CCTH_INT sha256_update(void *state, const uint8_t *data, size_t len)
 {
     if (state == NULL)
         return CCTH_NULL_PTR;
@@ -160,7 +160,7 @@ CCTH_INT sha256_update(const uint8_t *data, size_t len, void *state)
     return CCTH_SUCCESS;
 }
 
-CCTH_INT sha256_final(uint8_t *output, size_t output_len, void *state)
+CCTH_INT sha256_final(void *state, uint8_t *output, size_t output_len)
 {
     if (output == NULL || state == NULL)
         return CCTH_NULL_PTR;

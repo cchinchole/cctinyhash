@@ -42,9 +42,9 @@ typedef struct cc_digest_ops
 {
     size_t state_size;
     int (*init)(void *state, CC_DIGEST_ALG alg);
-    int (*update)(const uint8_t *data, size_t len, void *state);
-    int (*final)(uint8_t *output, size_t output_len, void *state);
-    int (*final_xof)(uint8_t *output, size_t output_len, size_t len, void *state);
+    int (*update)(void *state, const uint8_t *data, size_t len);
+    int (*final)(void *state, uint8_t *output, size_t output_len);
+    int (*final_xof)(void *state, uint8_t *output, size_t output_len, size_t len);
 } cc_digest_ops;
 
 /*
@@ -99,7 +99,7 @@ CCTH_ERROR cc_digest_final_xof(cc_digest_ctx *ctx, uint8_t *output, size_t outpu
  * @param: digest_bytes -> Digest size for XOF functions (in bytes). Must be set to 0 if you are using a non XOF
  * function.
  */
-CCTH_ERROR cc_hash(CC_DIGEST_ALG alg, const uint8_t *data, size_t len, uint8_t *output, size_t output_len,
+CCTH_ERROR cc_hash(CC_DIGEST_ALG alg, uint8_t *output, size_t output_len, const uint8_t *data, size_t len,
                    size_t digest_bytes);
 
 /*
@@ -116,4 +116,5 @@ void cc_digest_free(cc_digest_ctx *ctx);
  */
 const char *ccth_error_name(int code);
 
+CCTH_ERROR hmac_digest(CC_DIGEST_ALG alg, uint8_t *output, size_t output_len, uint8_t *data, size_t data_len, uint8_t *key, size_t key_len);
 #endif

@@ -80,7 +80,7 @@ static void sha1_process(uint32_t h[5], const uint8_t *block)
     h[4] += e;
 }
 
-CCTH_INT sha1_update(const uint8_t *data, size_t len, void *state)
+CCTH_INT sha1_update(void *state, const uint8_t *data, size_t len)
 {
     if (state == NULL)
         return CCTH_NULL_PTR;
@@ -125,7 +125,7 @@ CCTH_INT sha1_update(const uint8_t *data, size_t len, void *state)
     return CCTH_SUCCESS;
 }
 
-CCTH_INT sha1_final(uint8_t *output, size_t output_len, void *state)
+CCTH_INT sha1_final(void *state, uint8_t *output, size_t output_len)
 {
     if (output == NULL || state == NULL)
         return CCTH_NULL_PTR;
