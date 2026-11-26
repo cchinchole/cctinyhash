@@ -188,5 +188,3 @@ const char *ccth_error_name(int code)
     }
     return "CCTH_UNKNOWN_ERROR";
 }
-
-CCTH_ERROR hmac_digest(CC_DIGEST_ALG alg, uint8_t *output, size_t output_len, uint8_t *data, size_t data_len, uint8_t *key, size_t key_len);
