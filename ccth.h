@@ -116,5 +116,16 @@ void cc_digest_free(cc_digest_ctx *ctx);
  */
 const char *ccth_error_name(int code);
 
-CCTH_ERROR hmac_digest(CC_DIGEST_ALG alg, uint8_t *output, size_t output_len, uint8_t *data, size_t data_len, uint8_t *key, size_t key_len);
+/*
+ * HMAC digest (FIPS 198-1)
+ * @param: alg -> any non XOF digest algorithm
+ * @param: output -> receives the MAC, cc_digest_size(alg) bytes
+ * @param: output_len -> size of the output buffer, must be >= cc_digest_size(alg)
+ * @param: data -> message, cannot be NULL with data_len != 0
+ * @param: data_len -> size of the message (in bytes)
+ * @param: key -> key, cannot be NULL with key_len != 0
+ * @param: key_len -> size of the key (in bytes)
+ */
+CCTH_ERROR hmac_digest(CC_DIGEST_ALG alg, uint8_t *output, size_t output_len, const uint8_t *data, size_t data_len,
+                       const uint8_t *key, size_t key_len);
 #endif
